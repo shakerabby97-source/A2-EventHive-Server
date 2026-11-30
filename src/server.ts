@@ -15,7 +15,7 @@ const main = async () => {
       console.log(`Example app listening on port ${port}`);
     });
   } catch (error: any) {
-    throw new Error("Internal Server Error!", error.message);
+    throw new Error("Internal sever error", error);
   }
 };
 
