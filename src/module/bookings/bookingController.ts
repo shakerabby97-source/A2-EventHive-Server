@@ -13,7 +13,7 @@ const createBooking = async(req: Request, res: Response, next: NextFunction)=> {
           statusCode: 201,
           success: true,
           message: "Tickets booked successfully",
-          data: ''
+          data: result.rows[0]
         });
       } catch (error) {
         next(error);
