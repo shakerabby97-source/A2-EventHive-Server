@@ -1,0 +1,26 @@
+import { NextFunction, Request, Response } from "express";
+import { sendResHelper } from "../../utils/sendResHelper";
+import { bookingService } from "./bookingService";
+
+const createBooking = async(req: Request, res: Response, next: NextFunction)=> {
+    try {
+
+        const userId = Number(req.user?.id)
+    
+        const result = await bookingService.createBooking(req.body, userId)
+    
+        return sendResHelper(res, {
+          statusCode: 201,
+          success: true,
+          message: "Tickets booked successfully",
+          data: ''
+        });
+      } catch (error) {
+        next(error);
+      }
+}
+
+
+export const bookingController = {
+    createBooking,
+}

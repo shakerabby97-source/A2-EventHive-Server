@@ -37,7 +37,7 @@ const initDb = async () => {
                 (available_seats >=0 AND available_seats <= total_seats),
                 price DECIMAL(10 , 2) NOT NULL
                 CHECK (price >= 0),
-                organizer_id INT UNIQUE NOT NULL 
+                organizer_id INT NOT NULL 
                 REFERENCES users(id) ON DELETE CASCADE,
                 created_at TIMESTAMP DEFAULT NOW(),
                 updated_at TIMESTAMP DEFAULT NOW()

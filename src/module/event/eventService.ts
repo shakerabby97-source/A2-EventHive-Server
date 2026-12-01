@@ -1,6 +1,6 @@
-import { pool } from "../DB"
-import { EventReqBody } from "../type"
-import AppError from "../utils/appError";
+import { pool } from "../../DB"
+import { EventReqBody } from "../../type"
+import AppError from "../../utils/appError";
 
 
 const createEvent = async (payload: EventReqBody, id: number) => {
@@ -69,18 +69,42 @@ const UpdateEvent = async (
     organizerId: number,
  )=> {
 
-    // checking that whether the user created the event he trying to update or not!
-    const validOrganizerEvent = await pool.query(`
-            SELECT * FROM events 
-            WHERE organizer_id = $1
-        `, [organizerId])
+    // 
+    const existingEvent = await pool.query(`
+            SELECT organizer_id FROM events 
+            WHERE id = $1
+        `, [eventId])
 
-    if(validOrganizerEvent.rowCount === 0){
-        throw new AppError("Forbidden, you can not update this event!", 403)
+        // checking event exist or not
+    if(existingEvent.rowCount === 0){
+        throw new AppError("event not found", 404)
     }
 
-    if(validOrganizerEvent.rows[0].id !== eventId){
-        throw new AppError("Forbidden, you can not update this event!", 403)
+    // checking valid organizer or not
+    if(Number(existingEvent.rows[0].organizer_id) !== organizerId){
+        throw new AppError("Forbidden, you are not the owner of this event!", 403)
+    }
+
+    // checking total_seats and updating available_seats according
+    let newAvailable_seats: number | null = null;
+
+    if(payload.total_seats !== undefined){
+
+        // getting the sum of booked seats
+        const totalBookingSeats = await pool.query(`
+                SELECT COALESCE(SUM(tickets_booked), 0)::int AS confirmed_seats
+                FROM bookings
+                WHERE event_id = $1 AND status = 'confirmed';
+            `, [eventId])
+
+        const seatsBooked = totalBookingSeats.rows[0].confirmed_seats;
+
+        if(payload.total_seats < seatsBooked){
+            throw new AppError(`Cannot reduce total seats to${payload.total_seats} because ${seatsBooked} seats are already booked.`, 400)
+        }
+
+        // assigning the available seats
+        newAvailable_seats = payload.total_seats - seatsBooked;
     }
 
     const result = await pool.query(`
@@ -92,10 +116,11 @@ const UpdateEvent = async (
         date = COALESCE($4, date),
         location = COALESCE($5, location),
         total_seats = COALESCE($6, total_seats),
-        price = COALESCE($7, price),
+        available_seats = COALESCE($7, available_seats),
+        price = COALESCE($8, price),
         updated_at = NOW()
 
-        WHERE id = $8
+        WHERE id = $9
         RETURNING *;
         `, [
             payload.title ?? null,
@@ -104,6 +129,7 @@ const UpdateEvent = async (
             payload.date ?? null,
             payload.location ?? null,
             payload.total_seats ?? null,
+            newAvailable_seats,
             payload.price ?? null,
             eventId,
         ])
@@ -111,9 +137,34 @@ const UpdateEvent = async (
     return result;
 }
 
+const deleteEvent = async(id: number, organizerId: number)=>{
+
+    const existEvent = await pool.query(`
+        SELECT organizer_id FROM events 
+        WHERE id = $1
+        `[id])
+
+    if(existEvent.rowCount === 0){
+        throw new AppError("event not found", 404)
+    }
+
+    if(Number(existEvent.rows[0].organizer_id) !== organizerId){
+        throw new AppError("not the owner", 403)
+    }
+
+    // checking is the event has any booking with status confirmed
+
+
+    const result = await pool.query(`
+            DELETE FROM events WHERE 
+            id=$1
+        `,[id])
+}
+
 export const eventService = {
     createEvent,
     getAllEvents,
     getEventById,
     UpdateEvent,
+    deleteEvent,
 }

@@ -1,8 +1,8 @@
-import { UserData } from "../type";
-import { pool } from "../DB";
+import { UserData } from "../../type";
+import { pool } from "../../DB";
 import bcrypt from "bcryptjs";
-import AppError from "../utils/appError";
-import { generateToken } from "../utils/generateToken";
+import AppError from "../../utils/appError";
+import { generateToken } from "../../utils/generateToken";
 
 const signupUser = async(payload: UserData)=> {
 

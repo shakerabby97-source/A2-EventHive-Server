@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
-import { sendResHelper } from "../utils/sendResHelper";
+import { sendResHelper } from "../../utils/sendResHelper";
 import { eventService } from "./eventService";
-import AppError from "../utils/appError";
+import AppError from "../../utils/appError";
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -67,7 +67,6 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
 
     const eventId = Number(req.params.id);
     const body  = req.body
-    console.log(Boolean(body), body)
 
     if(!body || typeof body !== "object" || Object.keys(body).length === 0){
         throw new AppError("Request body cannot be empty", 400)
@@ -86,9 +85,29 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+
+    const id = Number(req.params.id)
+    const organizer_id = Number(req.user?.id)
+
+    const result = await eventService.deleteEvent(id, organizer_id)
+
+    return sendResHelper(res, {
+      statusCode: 201,
+      success: true,
+      message: "Event deleted successfully",
+      data: null
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventsById,
   updateEvent,
+  deleteEvent,
 };

@@ -1,7 +1,8 @@
 import express, { Application, Request, Response } from "express";
-import { authRoute } from "./auth/authRoute";
+import { authRoute } from "./module/auth/authRoute";
 import globalErrorHandler from "./middleware/globalErrorHandler";
-import { eventRoute } from "./event/eventRoute";
+import { eventRoute } from "./module/event/eventRoute";
+import { bookingRoute } from "./module/bookings/bookingRoute";
 
 
 const app: Application = express();
@@ -15,6 +16,9 @@ app.use("/api/v1/auth", authRoute)
 
 // event routes
 app.use("/api/v1/events", eventRoute)
+
+// booking routes
+app.use("/api/v1/bookings", bookingRoute)
 
 
 // root

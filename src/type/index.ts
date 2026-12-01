@@ -28,3 +28,8 @@ export interface EventReqBody {
   total_seats: number;
   price: string;
 }
+
+export interface BookingReqBody {
+  event_id: number;
+  tickets_booked: number;
+}

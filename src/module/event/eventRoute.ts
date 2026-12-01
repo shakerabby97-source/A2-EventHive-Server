@@ -1,6 +1,6 @@
 import { Router } from "express";
-import auth from "../middleware/auth";
-import { ROLES } from "../type";
+import auth from "../../middleware/auth";
+import { ROLES } from "../../type";
 import { eventController } from "./eventController";
 
 const router = Router();
@@ -15,6 +15,9 @@ router.get("/:id", eventController.getEventsById)
 
 // update event 
 router.patch("/:id", auth(ROLES.ORGANIZER), eventController.updateEvent)
+
+// delete event
+router.delete("/:id", auth(ROLES.ORGANIZER), eventController.deleteEvent)
 
 
 export const eventRoute = router;
