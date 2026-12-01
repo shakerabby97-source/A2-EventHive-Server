@@ -14,7 +14,7 @@ const auth = (...roles: Roles[]) => {
       const token = extractToken(tokenHead);
   
       if (!token) {
-        throw new AppError("No token provided", 401);
+        throw new AppError("missing/invalid token", 401);
       }
       const secret = config.jwt_secret;
 
