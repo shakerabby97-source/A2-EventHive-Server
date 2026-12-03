@@ -18,7 +18,7 @@ export const generateToken =(payload: UserTokenData)=> {
         throw new AppError("Jwt secret is not configured", 404)
     }
 
-    const token = jwt.sign(jwtPayload, secret, {expiresIn: "1h"})
+    const token = jwt.sign(jwtPayload, secret, {expiresIn: "1d"})
 
     return token;
 }

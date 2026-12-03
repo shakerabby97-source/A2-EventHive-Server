@@ -9,7 +9,10 @@ router.post("/", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.create
 
 
 // get bookings
-router.post("/", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.createBooking)
+router.get("/", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.getBookings)
+
+// cancel bookings
+router.patch("/:id/cancel", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.cancelBookings)
 
 
 export const bookingRoute = router;

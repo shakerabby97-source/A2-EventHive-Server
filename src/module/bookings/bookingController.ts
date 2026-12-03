@@ -32,6 +32,27 @@ const getBookings = async(req: Request, res: Response, next: NextFunction)=> {
           statusCode: 201,
           success: true,
           message: "Bookings retrieved successfully",
+          data: result.rows
+        });
+      } catch (error) {
+        next(error);
+      }
+}
+
+
+
+const cancelBookings = async(req: Request, res: Response, next: NextFunction)=> {
+    try {
+
+        const userId = Number(req.user?.id)
+        const bookingId = Number(req.params.id);
+    
+        const result = await bookingService.cancelBookings(userId, bookingId)
+    
+        return sendResHelper(res, {
+          statusCode: 201,
+          success: true,
+          message: "Booking cancelled successfully",
           data: result.rows[0]
         });
       } catch (error) {
@@ -43,4 +64,5 @@ const getBookings = async(req: Request, res: Response, next: NextFunction)=> {
 export const bookingController = {
     createBooking,
     getBookings,
+    cancelBookings,
 }
