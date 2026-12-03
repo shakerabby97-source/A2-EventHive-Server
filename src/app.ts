@@ -3,9 +3,18 @@ import { authRoute } from "./module/auth/authRoute";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import { eventRoute } from "./module/event/eventRoute";
 import { bookingRoute } from "./module/bookings/bookingRoute";
+import cors from "cors";
 
 
 const app: Application = express();
+
+// cors
+const corsOptions = {
+  origin: ['http://localhost:3000', 'http://localhost:5000'],
+  optionsSuccessStatus: 200 
+}
+
+app.use(cors(corsOptions))
 
 // global middleware - body parser
 app.use(express.json());
