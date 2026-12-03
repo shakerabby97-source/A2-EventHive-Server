@@ -140,9 +140,16 @@ const UpdateEvent = async (
 const deleteEvent = async(id: number, organizerId: number)=>{
 
     const existEvent = await pool.query(`
-        SELECT organizer_id FROM events 
-        WHERE id = $1
-        `[id])
+        SELECT e.organizer_id, 
+        EXISTS (
+            SELECT 1 
+            FROM bookings b
+            WHERE b.event_id = e.id
+                AND b.status = 'confirmed'
+        ) AS has_confirmed_bookings
+        FROM events e
+        WHERE e.id = $1
+        `, [id]);
 
     if(existEvent.rowCount === 0){
         throw new AppError("event not found", 404)
@@ -154,11 +161,16 @@ const deleteEvent = async(id: number, organizerId: number)=>{
 
     // checking is the event has any booking with status confirmed
 
+    if( existEvent.rows[0].has_confirmed_booking ){
+        throw new AppError("event has confirmed bookings", 400)
+    }
 
     const result = await pool.query(`
             DELETE FROM events WHERE 
             id=$1
-        `,[id])
+        `,[id]);
+
+    return result;
 }
 
 export const eventService = {

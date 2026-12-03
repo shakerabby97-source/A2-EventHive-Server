@@ -21,6 +21,26 @@ const createBooking = async(req: Request, res: Response, next: NextFunction)=> {
 }
 
 
+const getBookings = async(req: Request, res: Response, next: NextFunction)=> {
+    try {
+
+        const userId = Number(req.user?.id)
+    
+        const result = await bookingService.getBookings(userId)
+    
+        return sendResHelper(res, {
+          statusCode: 201,
+          success: true,
+          message: "Bookings retrieved successfully",
+          data: result.rows[0]
+        });
+      } catch (error) {
+        next(error);
+      }
+}
+
+
 export const bookingController = {
     createBooking,
+    getBookings,
 }

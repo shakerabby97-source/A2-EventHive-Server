@@ -8,4 +8,8 @@ const router = Router()
 router.post("/", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.createBooking)
 
 
+// get bookings
+router.post("/", auth(ROLES.ATTENDEE, ROLES.ORGANIZER), bookingController.createBooking)
+
+
 export const bookingRoute = router;

@@ -91,6 +91,7 @@ const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id)
     const organizer_id = Number(req.user?.id)
 
+
     const result = await eventService.deleteEvent(id, organizer_id)
 
     return sendResHelper(res, {
