@@ -1,9 +1,10 @@
-import express, { Application, Request, Response } from "express";
+import express, { Application, NextFunction, Request, Response } from "express";
 import { authRoute } from "./module/auth/authRoute";
 import globalErrorHandler from "./middleware/globalErrorHandler";
 import { eventRoute } from "./module/event/eventRoute";
 import { bookingRoute } from "./module/bookings/bookingRoute";
 import cors from "cors";
+import AppError from "./utils/appError";
 
 
 const app: Application = express();
@@ -35,6 +36,9 @@ app.get('/', (req: Request, res: Response) => {
   res.send('Event Hive Server is on Fire')
 })
 
+app.all("/{*splat}", (req: Request, res: Response, next: NextFunction) => {
+  next(new AppError(`Cannot find ${req.originalUrl} on this server!`, 404));
+});
 
 app.use(globalErrorHandler)
 
