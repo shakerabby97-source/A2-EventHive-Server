@@ -9,10 +9,10 @@
     // See also https://aka.ms/tsconfig/module
     "module": "esnext",
     "target": "esnext",
-    "types": [],
+    // "types": [],
     // For nodejs:
-    // "lib": ["esnext"],
-    // "types": ["node"],
+    "lib": ["esnext"],
+    "types": ["node"],
     // and npm install -D @types/node
 
     // Recommended Options
@@ -20,7 +20,7 @@
     "moduleDetection": "force",
   },
 
-    "include":["src/**/*.ts"],
+    "include":["src/**/*"],
     "exclude":["node_modules", "dist"]
 
 }
